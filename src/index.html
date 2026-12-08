@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Records Manager</title>
+
+    <!-- Font, icons and our own design -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ========== TOP BAR ========== -->
+    <nav class="topbar">
+        <div class="brand">
+            <div class="logo"><i class="fa-solid fa-graduation-cap"></i></div>
+            <div>
+                <h1>Student Records</h1>
+                <p>PHP &middot; Apache &middot; MySQL &middot; Docker</p>
+            </div>
+        </div>
+        <div class="nav-actions">
+            <button id="themeBtn" class="icon-btn" title="Toggle dark mode"></button>
+            <button id="addBtn" class="btn primary">
+                <i class="fa-solid fa-user-plus"></i> Add student
+            </button>
+        </div>
+    </nav>
+
+    <main>
+        <!-- ========== STAT CARDS ========== -->
+        <section class="stats">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+                <div>
+                    <span class="stat-value" id="statTotal">0</span>
+                    <span class="stat-label">Total students</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple"><i class="fa-solid fa-building-columns"></i></div>
+                <div>
+                    <span class="stat-value" id="statDepts">0</span>
+                    <span class="stat-label">Departments</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fa-solid fa-chart-line"></i></div>
+                <div>
+                    <span class="stat-value" id="statAvg">0</span>
+                    <span class="stat-label">Average year</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange"><i class="fa-solid fa-trophy"></i></div>
+                <div>
+                    <span class="stat-value" id="statTop">-</span>
+                    <span class="stat-label">Largest department</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="grid">
+            <!-- ========== TABLE CARD ========== -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>All students</h2>
+                    <div class="filters">
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="search" id="search" placeholder="Search... (press /)">
+                        </div>
+                        <select id="deptFilter"></select>
+                        <select id="yearFilter">
+                            <option value="">All years</option>
+                        </select>
+                        <button id="exportBtn" class="btn ghost" title="Download as CSV">
+                            <i class="fa-solid fa-file-csv"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-sort="full_name">Student <i class="fa-solid fa-sort"></i></th>
+                                <th data-sort="reg_number">Reg number <i class="fa-solid fa-sort"></i></th>
+                                <th data-sort="department">Department <i class="fa-solid fa-sort"></i></th>
+                                <th data-sort="year">Year <i class="fa-solid fa-sort"></i></th>
+                                <th class="right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rows"></tbody>
+                    </table>
+                </div>
+                <p class="table-footer" id="count"></p>
+            </div>
+
+            <!-- ========== CHART CARD ========== -->
+            <div class="card">
+                <h2>Students per department</h2>
+                <p class="hint"><i class="fa-solid fa-hand-pointer"></i> Click a slice to filter</p>
+                <canvas id="deptChart"></canvas>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========== ADD / EDIT POP-UP ========== -->
+    <dialog id="modal">
+        <form id="studentForm">
+            <div class="modal-header">
+                <div class="modal-icon"><i class="fa-solid fa-user-pen"></i></div>
+                <div>
+                    <h2 id="formTitle">Add student</h2>
+                    <p>Fill in the student's details below.</p>
+                </div>
+                <button type="button" class="icon-btn close-btn" data-close>
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <input type="hidden" id="studentId">
+
+            <div class="form-grid">
+                <label>Registration number
+                    <input id="reg_number" placeholder="e.g. 221000101" required>
+                </label>
+                <label>Full name
+                    <input id="full_name" placeholder="e.g. Alice Uwase" required>
+                </label>
+                <label class="full">Email
+                    <input type="email" id="email" placeholder="name@example.com" required>
+                </label>
+                <label>Department
+                    <input id="department" list="deptList" placeholder="e.g. Computer Engineering" required>
+                </label>
+                <label>Year of study
+                    <select id="year"></select>
+                </label>
+            </div>
+            <datalist id="deptList"></datalist>
+
+            <p id="formError" class="form-error"></p>
+
+            <div class="modal-actions">
+                <button type="button" class="btn ghost" data-close>Cancel</button>
+                <button type="submit" class="btn primary" id="saveBtn">
+                    <i class="fa-solid fa-check"></i> Save
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- ========== DELETE CONFIRMATION POP-UP ========== -->
+    <dialog id="confirmModal" class="confirm">
+        <div class="confirm-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <h2>Delete student?</h2>
+        <p id="confirmText"></p>
+        <div class="modal-actions center">
+            <button type="button" class="btn ghost" data-close>Cancel</button>
+            <button type="button" class="btn danger" id="confirmDelete">
+                <i class="fa-solid fa-trash"></i> Delete
+            </button>
+        </div>
+    </dialog>
+
+    <!-- ========== TOAST MESSAGES ========== -->
+    <div id="toasts"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
